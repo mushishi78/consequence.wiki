@@ -5,7 +5,7 @@
 ``` ruby
 include Consequence::Utils
 
-Monad[2] << send_to_value(:**, 3) # Monad[8]
+Monad[2] >> send_to_value(:**, 3) # Monad[8]
 ```
 
 To include into Object to be available within all objects:
