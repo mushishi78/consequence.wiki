@@ -16,9 +16,9 @@ module CreateUser
       User.new(attributes)
     end
  
-    def validate(user)
+    def validate(user, monad)
       validator = UserValidator.new(user)
-      validator.valid? ? Success[user] : Failure[validator.errors]
+      validator.valid? ? monad : Failure[validator.errors]
     end
 
     def persist(user)
