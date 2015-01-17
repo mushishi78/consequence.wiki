@@ -4,30 +4,21 @@ require 'consequence'
 module CreateUser
   class << self
     include Consequence
-    alias_method :m, :method
  
     def create(attributes)
-      Success[attributes] >> m(:build) >> m(:validate) >> m(:persist)
+      Success[attributes] >> User.method(:new) >> method(:validate) >> :save
     end
 
     private
- 
-    def build(attributes)
-      User.new(attributes)
-    end
  
     def validate(user, monad)
       validator = UserValidator.new(user)
       validator.valid? ? monad : Failure[validator.errors]
     end
-
-    def persist(user)
-      user.save
-    end
   end
 end
  ```
  
-If the `User#new` raises an exception, the `validate` and `persist` methods won't be called, and a `Failure` monad will be returned with the exception as it's `value`.
+If the `User#new` raises an exception, the `validate` and `save` methods won't be called, and a `Failure` monad will be returned with the exception as it's `value`.
 
-If the `validator` finds the new user to be invalid, the `persist` method will not be called and a `Failure` monad will be returned with the errors as it's `value`.
+If the `validator` finds the new user to be invalid, the `save` method will not be called and a `Failure` monad will be returned with the errors as it's `value`.
