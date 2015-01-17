@@ -6,7 +6,9 @@ module CreateUser
     include Consequence
  
     def create(attributes)
-      Success[attributes] >> User.method(:new) >> method(:validate) >> :save
+      Success[attributes] >>
+        User.method(:new) >>
+        method(:validate) >> :save
     end
 
     private
