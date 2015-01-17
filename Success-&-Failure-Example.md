@@ -1,14 +1,13 @@
 ``` ruby
 require 'consequence'
+require 'consequence/core_ext/utils'
 
 module CreateUser
   class << self
     include Consequence
  
     def create(attributes)
-      Success[attributes] >>
-        User.method(:new) >>
-        method(:validate) >> :save
+      Success[attributes] >> User.m(:new) >> m(:validate) >> :save
     end
 
     private
