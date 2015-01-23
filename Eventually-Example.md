@@ -1,27 +1,35 @@
 ``` ruby
 require 'consequence'
+require 'net/http'
+require 'json'
 
-module LongProcess
+class MakeGetRequest
   include Consequence
 
-  def self.run(&b)
-    e = Eventually[ASYNCHRONOUS] >> APPEND
-    e.execute(b)
+  def self.create(url, &b)
+    eventually = Eventually[new(url)] >> ParseJSON
+    eventually.execute(b)
   end
 
-  private
-
-  ASYNCHRONOUS = ->(callback) do
-    Thread.new do
-      sleep 1
-      callback.('hello')
-    end
+  def initialize(url)
+    @url = url
   end
 
-  APPEND = ->(callback){ ->(v) { callback.(v << ' world') } }
+  def call(callback)
+    Thread.new { callback.(Net::HTTP.get(URI(@url))) }
+  end
 end
 
-thr = LongProcess.run { |v| puts v }
+module ParseJSON
+  def self.call(callback)
+    ->(v) { callback.(JSON.parse(v)) }
+  end
+end
+
+thr = MakeGetRequest.create('https://rubygems.org/api/v1/gems/rails.json') do |result|
+  p result['authors']
+end
+
 thr.join
-# $ hello world
+# $ David Heinemeier Hansson
 ```
